@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Idea Reality Check — Validate Before You Build</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+<style>
+:root{
+  --g:#0f766e;--g2:#115e59;--g3:#15803d;--gbg:#ecfdf5;--gbd:#a7f3d0;
+  --am:#b45309;--abg:#fffbeb;--abd:#fde68a;
+  --rd:#b91c1c;--rbg:#fef2f2;--rbd:#fecaca;
+  --bl:#1d4ed8;--bbg:#eff6ff;--bbd:#bfdbfe;
+  --tx:#0f172a;--tx2:#334155;--mut:#64748b;--mut2:#94a3b8;
+  --bd:#e2e8f0;--bd2:#cbd5e1;--bg:#f6f8f7;--card:#ffffff;
+  --sh:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(15,23,42,.04);
+  --sh2:0 10px 30px rgba(15,23,42,.08);
+  --r:16px;--r-sm:11px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  background:var(--bg);
+  color:var(--tx);
+  line-height:1.58;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+/* Header */
+header{
+  background:rgba(255,255,255,.88);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--bd);
+  position:sticky;top:0;z-index:20;
+}
+.nav{display:flex;align-items:center;gap:18px;height:66px}
+.logo{
+  display:flex;align-items:center;gap:10px;
+  font-weight:800;font-size:17px;letter-spacing:-.02em;
+  text-decoration:none;white-space:nowrap;
+}
+.logo-mark{
+  width:32px;height:32px;border-radius:9px;
+  background:linear-gradient(135deg,#0f766e,#15803d);
+  color:#fff;display:grid;place-items:center;
+  box-shadow:0 4px 10px rgba(15,118,110,.25);
+}
+.logo b{color:var(--g)}
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:8px}
+.nav a.l{
+  color:var(--mut);text-decoration:none;font-size:14px;font-weight:500;
+  padding:7px 12px;border-radius:9px;transition:.15s ease;
+}
+.nav a.l:hover{color:var(--tx);background:#f1f5f9}
+.nav a.l.on{color:var(--g2);background:var(--gbg);font-weight:600}
+.sp{flex:1}
+.status-chip{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:12px;font-weight:600;color:var(--tx2);
+  background:#f8fafc;border:1px solid var(--bd);
+  padding:6px 11px;border-radius:999px;white-space:nowrap;
+}
+.sdot{width:8px;height:8px;border-radius:50%;background:#10b981}
+.sdot.warn{background:#f59e0b}
+.sdot.err{background:#ef4444}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid var(--bd2);background:#fff;color:var(--tx);
+  padding:10px 16px;border-radius:11px;font:inherit;font-size:14px;font-weight:600;
+  cursor:pointer;text-decoration:none;transition:.15s ease;white-space:nowrap;
+}
+.btn:hover{border-color:#94a3b8;background:#f8fafc}
+.btn.p{
+  background:linear-gradient(135deg,#0f766e,#15803d);
+  border-color:transparent;color:#fff;
+  box-shadow:0 4px 14px rgba(15,118,110,.22);
+}
+.btn.p:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.btn.lg{padding:12px 22px;font-size:15px;border-radius:12px}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+
+/* Layout & Cards */
+main{padding:28px 22px 72px}
+h1{font-size:30px;letter-spacing:-.025em;margin:0 0 6px;line-height:1.2}
+h2{font-size:21px;letter-spacing:-.015em;margin:36px 0 12px;line-height:1.28}
+h3{font-size:16px;margin:0 0 6px}
+.mut{color:var(--mut)}
+.sm{font-size:13px}
+.xs{font-size:12px}
+.num{font-variant-numeric:tabular-nums}
+.card{
+  background:var(--card);border:1px solid var(--bd);border-radius:var(--r);
+  padding:20px 22px;box-shadow:var(--sh);margin-bottom:16px;
+}
+a.card{display:block;text-decoration:none;transition:.15s ease}
+a.card:hover{border-color:var(--g);box-shadow:var(--sh2)}
+
+/* Hero */
+.hero{
+  display:grid;grid-template-columns:1.2fr .95fr;gap:28px;align-items:center;
+  background:radial-gradient(circle at 0% 0%,#ecfdf5 0%,#ffffff 55%);
+  border:1px solid var(--bd);border-radius:22px;padding:34px;box-shadow:var(--sh);
+  margin-bottom:26px;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--g2);background:var(--gbg);border:1px solid var(--gbd);
+  padding:5px 11px;border-radius:999px;margin-bottom:14px;
+}
+.hero h1{font-size:36px;line-height:1.13;margin:0 0 14px}
+.hero p.lead{font-size:16px;color:var(--tx2);margin:0 0 22px;max-width:56ch}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hero-meta{
+  display:flex;gap:18px;flex-wrap:wrap;margin-top:20px;padding-top:18px;
+  border-top:1px solid var(--bd);font-size:13px;color:var(--mut);
+}
+.hero-meta span{display:inline-flex;align-items:center;gap:6px}
+
+/* Preview card inside Hero */
+.preview{
+  background:#fff;border:1px solid var(--bd);border-radius:18px;
+  padding:20px;box-shadow:var(--sh2);position:relative;
+}
+.preview-tag{
+  position:absolute;top:14px;right:14px;
+  font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--mut);background:#f1f5f9;padding:3px 8px;border-radius:6px;
+}
+.preview-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.mini-gauge{
+  width:62px;height:62px;border-radius:50%;
+  background:conic-gradient(var(--g) 0 74%, #e2e8f0 74% 100%);
+  display:grid;place-items:center;flex:none;
+}
+.mini-gauge>span{
+  width:48px;height:48px;border-radius:50%;background:#fff;
+  display:grid;place-items:center;font-weight:800;font-size:18px;color:var(--tx);
+}
+.wbar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:#e2e8f0;margin:10px 0 8px}
+.wbar .w1{background:#0f766e;width:35%}
+.wbar .w2{background:#2563eb;width:40%}
+.wbar .w3{background:#d97706;width:25%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--tx2)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+
+/* Grids & Stats */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.stat{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px 18px;box-shadow:var(--sh)}
+.stat .v{font-size:26px;font-weight:800;margin-top:4px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+/* Section Heading */
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:38px 0 14px}
+.sec-head h2{margin:0}
+.sec-sub{color:var(--mut);font-size:14px;margin-top:4px}
+
+/* Pipeline Stage Cards */
+.stage-card{
+  background:#fff;border:1px solid var(--bd);border-radius:var(--r);
+  padding:18px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:8px;
+}
+.stage-num{
+  display:inline-flex;align-items:center;justify-content:space-between;
+  font-size:12px;font-weight:700;color:var(--g2);
+}
+.stage-badge{
+  background:var(--gbg);border:1px solid var(--gbd);
+  padding:2px 8px;border-radius:999px;font-size:11px;
+}
+.tag-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.chip{
+  font-size:11px;font-weight:600;color:var(--tx2);
+  background:#f1f5f9;border:1px solid var(--bd);padding:3px 8px;border-radius:999px;
+}
+
+/* Verdict Tiers */
+.tier{border-radius:14px;padding:16px 18px;border:1px solid}
+.tier.go{background:var(--gbg);border-color:var(--gbd)}
+.tier.pivot{background:var(--abg);border-color:var(--abd)}
+.tier.stop{background:var(--rbg);border-color:var(--rbd)}
+
+/* Advisor Cards */
+.adv{
+  background:#fff;border:1px solid var(--bd);border-radius:14px;
+  padding:15px 16px;box-shadow:var(--sh);
+}
+.adv-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.wt{font-size:11px;font-weight:700;color:var(--mut);background:#f1f5f9;padding:2px 7px;border-radius:999px}
+.guard-badge{font-size:11px;font-weight:700;color:var(--rd);background:var(--rbg);border:1px solid var(--rbd);padding:2px 7px;border-radius:999px}
+
+/* Examples */
+.ex-card{
+  background:#fff;border:1px solid var(--bd);border-radius:var(--r);padding:18px;
+  box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px;
+}
+.ex-card:hover{border-color:var(--g)}
+
+/* Pills & Rows */
+.pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap;letter-spacing:.03em}
+.GO{background:var(--gbg);color:var(--g2);border:1px solid var(--gbd)}
+.PIVOT{background:var(--abg);color:var(--am);border:1px solid var(--abd)}
+.STOP,.FAIL{background:var(--rbg);color:var(--rd);border:1px solid var(--rbd)}
+.RUN{background:var(--bbg);color:var(--bl);border:1px solid var(--bbd)}
+.row{
+  display:flex;align-items:center;gap:14px;background:#fff;
+  border:1px solid var(--bd);border-radius:13px;padding:14px 18px;
+  margin-bottom:10px;text-decoration:none;color:inherit;transition:.15s ease;
+}
+.row:hover{border-color:var(--g);box-shadow:var(--sh)}
+
+/* Filter tabs */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+.tab{
+  border:1px solid var(--bd);background:#fff;color:var(--tx2);
+  padding:6px 13px;border-radius:999px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+}
+.tab.on{background:var(--tx);border-color:var(--tx);color:#fff}
+
+/* Progress */
+.bar{height:9px;background:#e2e8f0;border-radius:99px;overflow:hidden;flex:1}
+.bar>div{height:100%;background:linear-gradient(90deg,#0f766e,#15803d);border-radius:99px;transition:width .5s ease}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px;margin-top:14px}
+.step{font-size:13px;display:flex;gap:9px;align-items:center;color:var(--tx2)}.step.todo{color:var(--mut2)}
+.step.act{color:var(--tx);font-weight:600}
+.dot{width:16px;height:16px;border-radius:50%;border:2px solid #cbd5e1;flex:none}
+.done .dot{background:var(--g);border-color:var(--g)}
+.act .dot{border-color:var(--g);border-top-color:transparent;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Forms */
+.form-layout{display:grid;grid-template-columns:1.55fr .9fr;gap:20px;align-items:start}
+label{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px;margin:16px 0 6px}
+label .req{font-size:11px;font-weight:700;color:var(--g2);background:var(--gbg);padding:2px 7px;border-radius:999px}
+label .opt{font-size:11px;font-weight:500;color:var(--mut)}
+input,textarea{
+  width:100%;padding:11px 13px;border:1px solid var(--bd2);border-radius:10px;
+  font:inherit;font-size:14px;background:#fff;color:var(--tx);transition:.15s;
+}
+input:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px rgba(15,118,110,.14)}
+textarea{min-height:108px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 16px}
+.err{color:var(--rd);font-size:13px;margin-top:6px;min-height:18px;font-weight:500}
+.banner{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:13px 16px;border-radius:12px;font-size:13px;margin-bottom:16px;
+}
+.banner.warn{background:var(--abg);border:1px solid var(--abd);color:#92400e}
+.banner.info{background:var(--bbg);border:1px solid var(--bbd);color:#1e40af}
+
+/* Report */
+.score-ring{
+  width:96px;height:96px;border-radius:50%;
+  display:grid;place-items:center;flex:none;
+}
+.score-ring-in{
+  width:76px;height:76px;border-radius:50%;background:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.score-ring-in strong{font-size:28px;line-height:1;letter-spacing:-.03em}
+.score-ring-in span{font-size:11px;color:var(--mut);font-weight:600}
+.jr{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:13.5px}
+.jr .n{width:190px;font-weight:500}
+.test{
+  background:var(--gbg);color:var(--g2);border:1px solid var(--gbd);
+  border-radius:12px;padding:13px 15px;font-size:14px;margin-top:10px;
+}
+.md{font-size:15px}
+.md table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0;display:block;overflow-x:auto}
+.md td,.md th{border:1px solid var(--bd);padding:8px 10px;text-align:left;vertical-align:top}
+.md th{background:#f8fafc;font-weight:600}
+.md blockquote{border-left:3px solid var(--g);margin:12px 0;padding:6px 14px;color:var(--tx2);background:#f8fafc;border-radius:0 8px 8px 0}
+.md h1{font-size:22px}.md h2{font-size:18px;border-top:1px solid var(--bd);padding-top:18px;margin-top:24px}
+.md a{color:var(--g2)}
+.empty{text-align:center;padding:40px 20px}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;padding:24px}
+  .hero h1{font-size:28px}
+  .form-layout{grid-template-columns:1fr}
+  .status-chip{display:none}
+}
+@media print{
+  header,.noprint{display:none!important}
+  body{background:#fff}
+  .card{border:0;box-shadow:none;padding:0}
+}
+</style>
+</head>
+<body>
+<header class="noprint">
+  <div class="wrap nav">
+    <a class="logo" href="#/">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.3 1 2.3h6c0-1 .3-1.7 1-2.3A7 7 0 0 0 12 2Z"/></svg>
+      </span>
+      <span>Idea <b>Reality</b> Check</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a class="l" id="nHome" href="#/">Home</a>
+      <a class="l" id="nChecks" href="#/checks">My Checks</a>
+      <a class="l" id="nNew" href="#/new">New Check</a>
+    </nav>
+    <div class="sp"></div>
+    <div class="status-chip" id="healthChip" title="Backend & LLM status">
+      <span class="sdot" id="healthDot"></span>
+      <span id="healthTxt">Checking engine…</span>
+    </div>
+    <a class="btn p sm" href="#/new">Check my idea</a>
+  </div>
+</header>
+
+<main class="wrap" id="view"></main>
+
+<script>
+const $v = document.getElementById('view');
+let timer = null, rid = 0, healthState = null;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const STEPS = [
+  ["Real-world data & market research", 5, "OpenStreetMap, Wikidata, GDELT & web research"],
+  ["Simulated customer panel", 30, "Diverse personas testing interest & willingness to pay"],
+  ["Advisor panel, round 1", 60, "7 domain advisors scoring independently"],
+  ["Advisor panel, round 2 (debate)", 72, "Cross-examination & assumption challenge"],
+  ["Writing final verdict & tests", 85, "Weighted score, ruin check & 2-week plan"]
+];
+
+const FIELDS = [
+  ["idea","Your business idea","textarea","A subscription that delivers home-cooked tiffin from local home chefs to office workers",true],
+  ["problem","Problem it solves","input","Office workers eat oily, expensive outside food every day",false],
+  ["target_customer","Target customer","input","IT employees aged 22 to 35 in Noida",false],
+  ["price","Expected price","input","₹2,500 per month",false],
+  ["location","Location (area, city, country)","input","Sector 62, Noida, India",false],
+  ["competitors_known","Competitors you know","input","Food delivery apps, local tiffin services",false],
+  ["budget_and_team","Budget and team","input","₹5 lakh savings, 2 founders, part-time",false],
+  ["success_goal","What success looks like","input","500 paying customers in 6 months",false],
+  ["founder_lean","Which way are you leaning, and why?","input","Launch now, I already have 3 home chefs",false]
+];
+
+const ADVISORS = [
+  {name:"Customer Advocate",pillar:"Customer Needs",wt:"1.3×",q:"Do real customers feel this pain strongly enough to switch?"},
+  {name:"Pricing Analyst",pillar:"Pricing & Sales",wt:"1.2×",q:"Will people pay enough for healthy margins, and how do we close them?"},
+  {name:"Investor & Risk Advisor",pillar:"Money & Risk",wt:"1.2×",guard:true,q:"What happens to cash & downside? Could this ruin the founder?"},
+  {name:"Demand Forecaster",pillar:"Demand & Growth",wt:"1.1×",q:"How large is the addressable demand, and is it growing?"},
+  {name:"Competitor Analyst",pillar:"Competition",wt:"1.0×",q:"Who solves this today, and why would anyone leave them?"},
+  {name:"Growth Marketer",pillar:"Distribution",wt:"1.0×",q:"Where will customers come from, and at what acquisition cost?"},
+  {name:"Legal & Regulatory Advisor",pillar:"Regulation (India)",wt:"0.8×",q:"Which licences, compliance rules, or legal risks could block this?"}
+];
+
+const EXAMPLES = [
+  {
+    tag:"Local Hyperlocal",
+    title:"Office Tiffin Subscription",
+    blurb:"Home-cooked daily lunch delivery for tech park employees in Sector 62, Noida.",
+    data:{
+      idea:"A subscription that delivers home-cooked tiffin from vetted local home chefs to office workers every weekday.",
+      problem:"Office workers get tired of oily restaurant food and irregular delivery fees every afternoon.",
+      target_customer:"IT employees aged 22 to 35 working in Sector 62 office parks",
+      price:"₹2,800 per month (22 lunches)",
+      location:"Sector 62, Noida, India",
+      competitors_known:"Swiggy, Zomato, local dabbawalas and PG messes",
+      budget_and_team:"₹4 lakh savings, 2 founders, 3 home chefs ready",
+      success_goal:"400 active monthly subscribers in 6 months",
+      founder_lean:"Start with 1 corporate park cluster using WhatsApp ordering first"
+    }
+  },
+  {
+    tag:"B2B Retail SaaS",
+    title:"WhatsApp Inventory & GST Copilot",
+    blurb:"Voice-first billing, stock alerts, and GST filing helper for neighborhood kirana shops.",
+    data:{
+      idea:"A voice-first WhatsApp and mobile assistant that lets neighborhood kirana store owners track stock, send digital bills, and auto-prepare monthly GST summaries.",
+      problem:"Small shopkeepers waste hours on paper ledgers, miss fast-moving stockouts, and pay accountants heavily for messy GST reconciliation.",
+      target_customer:"Independent kirana and medical store owners with ₹3L–₹15L monthly turnover",
+      price:"₹399 per month",
+      location:"Indore, Madhya Pradesh, India",
+      competitors_known:"Khatabook, Vyapar, Tally, paper bahi-khata",
+      budget_and_team:"₹6 lakh savings, 1 engineer + 1 sales co-founder",
+      success_goal:"1,000 paying stores within 9 months",
+      founder_lean:"Concerned whether kirana owners will pay ₹399/mo when Khatabook has free tiers"
+    }
+  },
+  {
+    tag:"EV Infrastructure",
+    title:"2-Wheeler Battery Swap Kiosk",
+    blurb:"Compact battery swapping cabinets placed outside metro stations for gig delivery riders.",
+    data:{
+      idea:"A network of compact EV two-wheeler battery swapping cabinets hosted at tea stalls and parking lots near metro stations for gig delivery riders.",
+      problem:"Delivery riders lose 2–3 peak earning hours daily waiting for their scooter batteries to charge.",
+      target_customer:"Zomato, Swiggy, Blinkit, and Zepto EV delivery riders",
+      price:"₹120 per swap or ₹2,400 monthly unlimited pass",
+      location:"HSR Layout, Bengaluru, India",
+      competitors_known:"Battery Smart, Sun Mobility, Bounce Infinity",
+      budget_and_team:"₹18 lakh seed capital, 2 operations & hardware founders",
+      success_goal:"15 kiosks running at 70% daily utilization in 6 months",
+      founder_lean:"Worried about upfront battery capex and regulatory approvals"
+    }
+  }
+];
+
+async function api(path, opt) {
+  const r = await fetch(path, opt);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.detail || 'Request failed');
+  return j;
+}
+
+function stat(l, v, sub='') {
+  return `<div class="stat"><div class="mut sm">${esc(l)}</div><div class="v">${esc(v)}</div>${sub ? `<div class="mut xs" style="margin-top:3px">${esc(sub)}</div>` : ''}</div>`;
+}
+function when(t) {
+  return new Date(t*1000).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+}
+function pill(j) {
+  if (j.status === 'running') return '<span class="pill RUN">RUNNING</span>';
+  if (j.status === 'failed') return '<span class="pill FAIL">FAILED</span>';
+  return `<span class="pill ${esc(j.verdict)}">${esc(j.verdict)}</span>`;
+}
+function stepsHtml(p, status) {
+  return '<div class="steps">' + STEPS.map((s, i) => {
+    const next = i + 1 < STEPS.length ? STEPS[i+1][1] : 100;
+    const st = status === 'done' || p >= next ? 'done' : p >= s[1] ? 'act' : 'todo';
+    return `<div class="step ${st}"><span class="dot"></span><div><div>${esc(s[0])}</div><div class="xs mut">${esc(s[2])}</div></div></div>`;
+  }).join('') + '</div>';
+}
+function field([n, l, t, ph, req]) {
+  const badge = req ? '<span class="req">Required</span>' : '<span class="opt">Optional</span>';
+  return `<div><label for="${n}"><span>${esc(l)}</span>${badge}</label>` + (t === 'textarea'
+    ? `<textarea id="${n}" name="${n}" placeholder="${esc(ph)}"></textarea>`
+    : `<input id="${n}" name="${n}" placeholder="${esc(ph)}">`) + `</div>`;
+}
+
+async function refreshHealth() {
+  const dot = document.getElementById('healthDot');
+  const txt = document.getElementById('healthTxt');
+  try {
+    healthState = await api('/api/health');
+    if (healthState.ok && healthState.llm_key_set) {
+      dot.className = 'sdot';
+      txt.textContent = 'Engine online';
+    } else {
+      dot.className = 'sdot warn';
+      txt.textContent = 'LLM key missing';
+    }
+  } catch {
+    healthState = null;
+    dot.className = 'sdot err';
+    txt.textContent = 'Server offline';
+  }
+}
+
+function route() {
+  clearTimeout(timer);
+  const h = location.hash || '#/';
+  document.getElementById('nHome').classList.toggle('on', h === '#/' || h === '#');
+  document.getElementById('nChecks').classList.toggle('on', h.startsWith('#/checks'));
+  document.getElementById('nNew').classList.toggle('on', h.startsWith('#/new'));
+  if (h.startsWith('#/new')) return viewNew();
+  if (h.startsWith('#/checks')) return viewChecks();
+  const m = h.match(/^#\/report\/(\w+)/);
+  if (m) return viewReport(m[1]);
+  viewHome();
+}
+window.addEventListener('hashchange', route);
+
+async function viewHome() {
+  const my = ++rid;
+  let stats = {checks_this_month:0, total_checks:0, avg_score:null, best_score:null, running:0};
+  let jobs = [];
+  try {
+    [stats, jobs] = await Promise.all([api('/api/stats'), api('/api/jobs')]);
+  } catch {}
+  if (my !== rid) return;
+
+  const running = jobs.filter(j => j.status === 'running');
+  const recent = jobs.slice(0, 4);
+
+  let h = `
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Evidence-Backed Startup Validation</div>
+        <h1>Know if your business idea will survive reality—before you build it.</h1>
+        <p class="lead">
+          Describe your idea once. Our pipeline checks <b>real-world local data</b>, tests pricing and objections on a
+          <b>simulated customer panel</b>, runs a <b>2-round debate across 7 AI advisors</b>, and hands you a scored
+          <b>GO / PIVOT / STOP</b> verdict with concrete 2-week tests.
+        </p>
+        <div class="hero-cta">
+          <a class="btn p lg" href="#/new">Check my idea now</a>
+          <a class="btn lg" href="#/checks">View my checks (${stats.total_checks})</a>
+        </div>
+        <div class="hero-meta">
+          <span><b>4</b> automated stages</span>
+          <span><b>24</b> simulated buyers</span>
+          <span><b>7</b> specialist advisors</span>
+          <span><b>~5–8 min</b> full report</span>
+        </div>
+      </div>
+
+      <div class="preview" aria-label="Sample report preview">
+        <span class="preview-tag">Sample Output</span>
+        <div class="preview-top">
+          <div class="mini-gauge"><span class="num">74</span></div>
+          <div>
+            <span class="pill GO">GO · 74/100</span>
+            <div style="font-weight:700;font-size:15px;margin-top:5px">Home-Cooked Office Tiffin</div>
+            <div class="xs mut">Sector 62, Noida · 18 mapped competitors</div>
+          </div>
+        </div>
+        <div class="sm" style="color:var(--tx2)">
+          Strong repeat weekday lunch demand from IT staff, but delivery density within 2 km determines profit.
+        </div>
+        <div class="wbar" title="Score weights: 35% Demand, 40% Panel, 25% Market">
+          <div class="w1"></div><div class="w2"></div><div class="w3"></div>
+        </div>
+        <div class="legend">
+          <span><i style="background:#0f766e"></i>Demand 35%</span>
+          <span><i style="background:#2563eb"></i>Panel 40%</span>
+          <span><i style="background:#d97706"></i>Market 25%</span>
+        </div>
+        <div class="test" style="margin-top:14px;padding:10px 12px;font-size:12.5px">
+          <b>First 2-week test:</b> Pre-sell 25 weekly trial tiffins in 1 tech tower via WhatsApp (Cost: ₹3,500 · Pass: &ge;15 reorders in week 2)
+        </div>
+      </div>
+    </section>
+
+    ${running.length ? `
+      <div class="banner info">
+        <div style="flex:1">
+          <b>${running.length} check${running.length > 1 ? 's' : ''} running right now:</b>
+          ${running.map(j => `<a href="#/report/${j.id}" style="font-weight:600;margin-left:8px">${esc(j.title)} (${j.progress}%) →</a>`).join('')}
+        </div>
+      </div>` : ''}
+
+    <div class="sec-head">
+      <div>
+        <h2>How the 4-Stage Pipeline Works</h2>
+        <div class="sec-sub">Every check runs end-to-end in the background, combining public data with structured multi-agent critique.</div>
+      </div>
+      <a class="btn sm" href="#/new">Start a check →</a>
+    </div>
+    <div class="grid-4">
+      <div class="stage-card">
+        <div class="stage-num"><span>STAGE 1</span><span class="stage-badge">25% Weight</span></div>
+        <h3>Real-World Data & Research</h3>
+        <p class="sm mut" style="margin:0">Looks up your exact area, maps nearby competitors, pulls local population & recent news, then writes a market brief.</p>
+        <div class="tag-list">
+          <span class="chip">OpenStreetMap</span><span class="chip">Wikidata</span><span class="chip">GDELT News</span>
+        </div>
+      </div>
+      <div class="stage-card">
+        <div class="stage-num"><span>STAGE 2</span><span class="stage-badge">35% Weight</span></div>
+        <h3>Simulated Customer Panel</h3>
+        <p class="sm mut" style="margin:0">Creates a mix of enthusiasts, sceptics, price-sensitive buyers & competitor loyalists to measure interest and max price.</p>
+        <div class="tag-list">
+          <span class="chip">Pay Rate %</span><span class="chip">Objections</span><span class="chip">Best Segment</span>
+        </div>
+      </div>
+      <div class="stage-card">
+        <div class="stage-num"><span>STAGE 3</span><span class="stage-badge">40% Weight</span></div>
+        <h3>7-Advisor 2-Round Debate</h3>
+        <p class="sm mut" style="margin:0">7 advisors score Round 1 blindly, then debate disagreements in Round 2 with an anti-groupthink push if scores cluster.</p>
+        <div class="tag-list">
+          <span class="chip">Round 1 Blind</span><span class="chip">Round 2 Debate</span><span class="chip">Ruin Guard</span>
+        </div>
+      </div>
+      <div class="stage-card">
+        <div class="stage-num"><span>STAGE 4</span><span class="stage-badge">Action Plan</span></div>
+        <h3>Verdict & 2-Week Tests</h3>
+        <p class="sm mut" style="margin:0">Synthesizes everything into a 0–100 score, highlights your riskiest assumption, and designs cheap tests with INR budgets.</p>
+        <div class="tag-list">
+          <span class="chip">GO / PIVOT / STOP</span><span class="chip">Pivot Ideas</span><span class="chip">PDF Export</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <div>
+        <h2>How Your Final Score & Verdict Are Decided</h2>
+        <div class="sec-sub">Transparent math: <b>Score = 0.35 × Demand + 0.40 × Advisor Panel + 0.25 × Market</b> (capped at 45 if Ruin Risk is flagged).</div>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="tier go">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="pill GO">GO</span><strong class="num">70 – 100</strong>
+        </div>
+        <h3 style="margin-top:10px">Strong validation signals</h3>
+        <p class="sm" style="margin:0;color:#14532d">Customers show clear willingness to pay, advisors agree unit economics hold up, and competition leaves room to win. Proceed with a lean pilot.</p>
+      </div>
+      <div class="tier pivot">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="pill PIVOT">PIVOT</span><strong class="num">45 – 69</strong>
+        </div>
+        <h3 style="margin-top:10px">Promising core, needs reshaping</h3>
+        <p class="sm" style="margin:0;color:#78350f">Real pain exists, but pricing, target customer, or distribution is weak. Use the report's pivot options and run a cheap validation test first.</p>
+      </div>
+      <div class="tier stop">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="pill STOP">STOP</span><strong class="num">0 – 44 (or Ruin Cap)</strong>
+        </div>
+        <h3 style="margin-top:10px">High risk or weak demand</h3>
+        <p class="sm" style="margin:0;color:#7f1d1d">Too few buyers would pay, market is saturated, or an advisor flagged <b>ruin risk</b> (can wipe out savings / cause debt), capping the score at 45.</p>
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <div>
+        <h2>Meet Your 7-Advisor Judging Panel</h2>
+        <div class="sec-sub">Each advisor owns a distinct pillar and weight—so blind spots in pricing, regulation, or cash risk don't get glossed over.</div>
+      </div>
+    </div>
+    <div class="grid-4">
+      ${ADVISORS.map(a => `
+        <div class="adv">
+          <div class="adv-top">
+            <span class="xs" style="font-weight:700;color:var(--g2)">${esc(a.pillar)}</span>
+            <div style="display:flex;gap:5px;align-items:center">
+              ${a.guard ? '<span class="guard-badge">Ruin Guard</span>' : ''}
+              <span class="wt">${esc(a.wt)}</span>
+            </div>
+          </div>
+          <h3>${esc(a.name)}</h3>
+          <p class="xs mut" style="margin:0">${esc(a.q)}</p>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="sec-head">
+      <div>
+        <h2>Try an Example Idea in One Click</h2>
+        <div class="sec-sub">Not sure how much detail to enter? Pick a template below to prefill the form and customize it.</div>
+      </div>
+    </div>
+    <div class="grid-3">
+      ${EXAMPLES.map((ex, i) => `
+        <div class="ex-card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="chip">${esc(ex.tag)}</span>
+            <span class="xs mut">${esc(ex.data.location)}</span>
+          </div>
+          <h3>${esc(ex.title)}</h3>
+          <p class="sm mut" style="margin:0;flex:1">${esc(ex.blurb)}</p>
+          <button class="btn sm" data-ex="${i}">Use this template →</button>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="sec-head">
+      <div>
+        <h2>Your Workspace Activity</h2>
+        <div class="sec-sub">Live summary from your local database.</div>
+      </div>
+      <a class="btn sm" href="#/checks">Open full dashboard →</a>
+    </div>
+    <div class="grid">
+      ${stat('Checks this month', stats.checks_this_month)}
+      ${stat('Total checks', stats.total_checks)}
+      ${stat('Average score', stats.avg_score ?? '—')}
+      ${stat('Best score', stats.best_score ?? '—')}
+    </div>
+    <div style="margin-top:16px">
+      ${recent.length ? recent.map(j => `
+        <a class="row" href="#/report/${j.id}">
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(j.title)}</div>
+            <div class="mut sm">${when(j.created)}${j.location ? ' · ' + esc(j.location) : ''}${j.status === 'running' ? ' · ' + esc(j.stage) : ''}</div>
+          </div>
+          <b class="num" style="font-size:18px">${j.score ?? ''}</b>
+          ${pill(j)}
+        </a>`).join('') : `
+        <div class="card empty">
+          <h3 style="margin-top:0">No reality checks yet</h3>
+          <p class="mut sm" style="max-width:48ch;margin:6px auto 16px">Run your first check or pick one of the starter templates above to see the full research, customer simulation, and advisor debate in action.</p>
+          <a class="btn p" href="#/new">Check my first idea</a>
+        </div>`}
+    </div>
+  `;
+
+  $v.innerHTML = h;
+  $v.querySelectorAll('[data-ex]').forEach(btn => {
+    btn.onclick = () => {
+      const idx = Number(btn.getAttribute('data-ex'));
+      sessionStorage.setItem('prefill', JSON.stringify(EXAMPLES[idx].data));
+      location.hash = '#/new';
+    };
+  });
+  if (running.length) timer = setTimeout(viewHome, 5000);
+}
+
+let activeFilter = 'ALL';
+async function viewChecks() {
+  const my = ++rid;
+  try {
+    const [s, jobs] = await Promise.all([api('/api/stats'), api('/api/jobs')]);
+    if (my !== rid) return;
+    const run = jobs.filter(j => j.status === 'running');
+    const fin = jobs.filter(j => j.status !== 'running');
+    const filtered = activeFilter === 'ALL' ? fin : fin.filter(j =>
+      activeFilter === 'FAILED' ? j.status === 'failed' : j.verdict === activeFilter
+    );
+
+    let h = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap">
+        <div>
+          <h1>My reality checks</h1>
+          <p class="mut" style="margin:0">Track live validations and revisit past GO / PIVOT / STOP reports.</p>
+        </div>
+        <a class="btn p" href="#/new">+ New reality check</a>
+      </div>
+      <div class="grid" style="margin-top:18px">
+        ${stat('Checks this month', s.checks_this_month)}
+        ${stat('Total checks', s.total_checks)}
+        ${stat('Average score', s.avg_score ?? '—')}
+        ${stat('Best score', s.best_score ?? '—')}
+        ${stat('Running now', s.running)}
+      </div>`;
+
+    if (run.length) {
+      h += '<h2>Running now</h2>' + run.map(j => `<a class="card" href="#/report/${j.id}">
+        <div style="display:flex;justify-content:space-between;gap:12px"><b>${esc(j.title)}</b><span class="mut sm num">${j.progress}%</span></div>
+        <div class="mut sm">${esc(j.stage)}</div>
+        <div class="bar" style="margin-top:10px"><div style="width:${j.progress}%"></div></div>
+        ${stepsHtml(j.progress, j.status)}</a>`).join('');
+    }
+
+    h += `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:26px">
+      <h2 style="margin:0">Completed & past checks</h2>
+      <div class="tabs" style="margin:0">
+        ${['ALL','GO','PIVOT','STOP','FAILED'].map(f => `<button class="tab ${activeFilter===f?'on':''}" data-f="${f}">${f}</button>`).join('')}
+      </div>
+    </div><div style="margin-top:14px">`;
+
+    h += filtered.length ? filtered.map(j => `<a class="row" href="#/report/${j.id}">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(j.title)}</div>
+          <div class="mut sm">${when(j.created)}${j.location ? ' · ' + esc(j.location) : ''}</div>
+        </div>
+        <b class="num" style="font-size:18px">${j.score ?? ''}</b>${pill(j)}</a>`).join('')
+      : `<div class="card empty"><h3 style="margin-top:0">${fin.length ? 'No checks match this filter' : 'Check your first idea'}</h3>
+         <p class="mut sm">${fin.length ? 'Try selecting ALL above.' : 'Describe a business idea and get a scored report from real market data, simulated customers and 7 AI advisors.'}</p>
+         <a class="btn p" href="#/new">Check my idea</a></div>`;
+    h += '</div>';
+    $v.innerHTML = h;
+    $v.querySelectorAll('[data-f]').forEach(b => {
+      b.onclick = () => { activeFilter = b.getAttribute('data-f'); viewChecks(); };
+    });
+    if (run.length) timer = setTimeout(viewChecks, 5000);
+  } catch (e) {
+    if (my === rid) $v.innerHTML = `<div class="card">Couldn't load checks: ${esc(e.message)}</div>`;
+  }
+}
+
+function viewNew() {
+  ++rid;
+  const llmWarn = healthState && !healthState.llm_key_set
+    ? `<div class="banner warn"><div><b>LLM API key not configured:</b> Checks need an active LLM endpoint (<code>${esc(healthState.llm_base_url)}</code>) in <code>.env</code>. You can still fill out the form, or configure your key first.</div></div>`
+    : '';
+
+  $v.innerHTML = `
+    <a class="mut sm" href="#/">← Back to Home</a>
+    <h1 style="margin-top:8px">Check a new business idea</h1>
+    <p class="mut" style="margin-top:0">Only the idea description is required, but adding target price, location, and budget makes the simulation & advisor debate far sharper.</p>
+    ${llmWarn}
+    <div class="form-layout">
+      <form id="f" class="card" novalidate>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px">
+          <span class="sm mut">Need inspiration? Prefill an example:</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${EXAMPLES.map((ex, i) => `<button type="button" class="btn sm" data-fill="${i}">${esc(ex.title)}</button>`).join('')}
+          </div>
+        </div>
+        ${field(FIELDS[0])}
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="err" id="e"></div>
+          <span class="xs mut num" id="cnt">0 / 15+ chars</span>
+        </div>
+        <div class="two">${FIELDS.slice(1).map(field).join('')}</div>
+        <div style="margin-top:22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <button class="btn p lg" id="go">Run reality check</button>
+          <span class="mut sm">Takes ~5–8 minutes in the background.</span>
+        </div>
+      </form>
+
+      <aside>
+        <div class="card">
+          <h3 style="margin-bottom:10px">What happens after you click Run</h3>
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:13.5px;color:var(--tx2)">
+            <div><b>1. Real-world lookups</b><br><span class="mut">Geocodes your location via OpenStreetMap, counts mapped competitors, checks Wikidata population & GDELT news.</span></div>
+            <div><b>2. Customer simulation</b><br><span class="mut">24 personas evaluate your price, current alternatives, and biggest objections.</span></div>
+            <div><b>3. 7-advisor debate</b><br><span class="mut">7 specialists score independently, then debate the weakest assumptions in Round 2.</span></div>
+            <div><b>4. Verdict & action plan</b><br><span class="mut">Outputs a 0–100 score (35% Demand · 40% Panel · 25% Market) and 3–5 cheap 2-week tests.</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:6px">Tips for a sharper report</h3>
+          <ul class="sm mut" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">
+            <li>Include a specific city/neighborhood in <b>Location</b> so OpenStreetMap can find real competitors.</li>
+            <li>Give an exact number in <b>Expected price</b> (e.g., ₹2,500/month) so simulated buyers test willingness to pay.</li>
+            <li>Share your real <b>Budget & team</b> so the Investor advisor can evaluate cash & ruin risk accurately.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>`;
+
+  const f = document.getElementById('f');
+  const cnt = document.getElementById('cnt');
+  const updateCount = () => {
+    const len = f.idea.value.trim().length;
+    cnt.textContent = `${len} / 15+ chars`;
+    cnt.style.color = len >= 15 ? 'var(--g2)' : 'var(--mut)';
+  };
+  const applyData = d => {
+    for (const k in d) if (f[k]) f[k].value = d[k];
+    document.getElementById('e').textContent = '';
+    updateCount();
+  };
+
+  const pre = sessionStorage.getItem('prefill');
+  if (pre) { applyData(JSON.parse(pre)); sessionStorage.removeItem('prefill'); }
+  $v.querySelectorAll('[data-fill]').forEach(btn => {
+    btn.onclick = () => applyData(EXAMPLES[Number(btn.getAttribute('data-fill'))].data);
+  });
+
+  f.idea.addEventListener('input', () => {
+    document.getElementById('e').textContent = '';
+    updateCount();
+  });
+
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const d = Object.fromEntries(new FormData(f));
+    if (d.idea.trim().length < 15) {
+      document.getElementById('e').textContent = 'Describe your idea in at least one full sentence (15+ characters).';
+      f.idea.focus();
+      return;
+    }
+    const b = document.getElementById('go'); b.disabled = true; b.textContent = 'Starting check…';
+    try {
+      const r = await api('/api/ideas', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(d)});
+      location.hash = '#/report/' + r.job_id;
+    } catch (e) {
+      document.getElementById('e').textContent = e.message;
+      b.disabled = false; b.textContent = 'Run reality check';
+    }
+  });
+}
+
+function renderMarkdown(md) {
+  if (typeof marked !== 'undefined' && typeof DOMPurify !== 'undefined') {
+    return DOMPurify.sanitize(marked.parse(md || ''));
+  }
+  return `<pre style="white-space:pre-wrap;font-family:inherit">${esc(md || '')}</pre>`;
+}
+
+async function viewReport(id) {
+  const my = ++rid;
+  try {
+    const j = await api('/api/jobs/' + id);
+    if (my !== rid) return;
+    const back = '<div class="noprint" style="display:flex;gap:14px;margin-bottom:8px"><a class="mut sm" href="#/">← Home</a><a class="mut sm" href="#/checks">My Checks</a></div>';
+
+    if (j.status === 'running') {
+      $v.innerHTML = `${back}<h1 style="margin-top:4px">${esc(j.idea.idea)}</h1>
+        <div class="card" style="margin-top:16px">
+          <div style="display:flex;justify-content:space-between;gap:12px"><b>${esc(j.stage)}</b><span class="num" style="font-weight:700">${j.progress}%</span></div>
+          <div class="bar" style="margin-top:10px"><div style="width:${j.progress}%"></div></div>
+          ${stepsHtml(j.progress, j.status)}
+          <p class="mut sm" style="margin:14px 0 0">You can leave this page—the check continues running in the background and will appear under <b>My Checks</b>.</p>
+        </div>`;
+      timer = setTimeout(() => viewReport(id), 3000);
+      return;
+    }
+
+    if (j.status === 'failed') {
+      $v.innerHTML = `${back}<h1 style="margin-top:4px">${esc(j.idea.idea)}</h1>
+        <div class="card" style="margin-top:16px"><span class="pill FAIL">FAILED</span>
+        <p style="margin-top:12px">This check didn't finish: <b>${esc(j.error)}</b></p>
+        <button class="btn p" id="retry">Edit & try again</button></div>`;
+      document.getElementById('retry').onclick = () => {
+        sessionStorage.setItem('prefill', JSON.stringify(j.idea));
+        location.hash = '#/new';
+      };
+      return;
+    }
+
+    const r = j.result;
+    const col = x => x < 45 ? '#dc2626' : x < 70 ? '#d97706' : '#0f766e';
+    const ringCol = col(r.score);
+    const pct = Math.max(0, Math.min(100, Number(r.score) || 0));
+
+    $v.innerHTML = `${back}
+      <div class="card" style="margin-top:10px">
+        <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+          <div class="score-ring" style="background:conic-gradient(${ringCol} 0 ${pct}%, #e2e8f0 ${pct}% 100%)">
+            <div class="score-ring-in">
+              <strong class="num">${r.score}</strong>
+              <span>/ 100</span>
+            </div>
+          </div>
+          <div style="flex:1;min-width:240px">
+            <span class="pill ${esc(r.verdict)}">${esc(r.verdict)}</span>
+            <h1 style="margin:8px 0 6px;font-size:24px">${esc(j.idea.idea)}</h1>
+            <div class="mut" style="font-size:14.5px">${esc(r.summary)}</div>
+          </div>
+        </div>
+        <div class="grid" style="margin-top:18px">
+          ${stat('Customer demand', r.parts.demand, 'Weight: 35%')}
+          ${stat('Advisor panel', r.parts.panel, 'Weight: 40%')}
+          ${stat('Market & competition', r.parts.market, 'Weight: 25%')}
+          ${stat('Would pay', (r.pay_rate ?? '—') + '%', 'Simulated buyers')}
+          ${r.competitors_count != null ? stat(`Mapped competitors`, r.competitors_count, `Within ${r.radius_km} km (OSM)`) : ''}
+        </div>
+      </div>
+
+      <div class="two" style="gap:16px">
+        <div class="card">
+          <h3 style="margin-bottom:12px">${r.judges.length} advisors' verdict</h3>
+          ${r.judges.map(x => `
+            <div class="jr">
+              <span class="n">${esc(x.name)}</span>
+              <div class="bar"><div style="width:${x.score}%;background:${col(x.score)}"></div></div>
+              <b class="num" style="width:28px;text-align:right">${x.score}</b>
+              <span class="pill ${esc(x.vote)}" style="font-size:10px;padding:2px 7px">${esc(x.vote)}</span>
+            </div>`).join('')}
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:8px">Recommended first test</h3>
+          ${r.next_test ? `<div class="test"><b>${esc(r.next_test.test)}</b><div class="sm" style="margin-top:6px">Cost: ${esc(r.next_test.cost)} · Continue if: ${esc(r.next_test.pass_signal)}</div></div>` : '<p class="mut sm">No test generated.</p>'}
+          <h3 style="margin:18px 0 8px">Top customer objections</h3>
+          <ol class="sm" style="padding-left:18px;margin:0;color:var(--tx2);display:flex;flex-direction:column;gap:5px">
+            ${(r.top_objections || []).map(o => `<li>${esc(o)}</li>`).join('')}
+          </ol>
+        </div>
+      </div>
+
+      <div class="noprint" style="display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 16px">
+        <button class="btn p" onclick="window.print()">Download PDF</button>
+        <button class="btn" id="cp">Copy link</button>
+        <button class="btn" id="tweak">Tweak & re-run</button>
+      </div>
+      <div class="card md">${renderMarkdown(r.markdown)}</div>`;
+
+    document.getElementById('cp').onclick = async e => {
+      try { await navigator.clipboard.writeText(location.href); e.target.textContent = 'Link copied'; }
+      catch { e.target.textContent = 'Copy failed'; }
+    };
+    document.getElementById('tweak').onclick = () => {
+      sessionStorage.setItem('prefill', JSON.stringify(j.idea));
+      location.hash = '#/new';
+    };
+  } catch (e) {
+    if (my === rid) $v.innerHTML = `<div class="card">Couldn't load this report: ${esc(e.message)} <a href="#/">Back to Home</a></div>`;
+  }
+}
+
+refreshHealth();
+route();
+</script>
+</body>
+</html>
